@@ -1,6 +1,6 @@
 # md-forwarder-proto
 
-A minimal UDP market-data relay prototype.
+A minimal market-data relay prototype (UDP or ExaNIC ingress).
 
 ## Build
 
@@ -66,6 +66,29 @@ Notes:
 - Optional dump/remote destinations are sent with best-effort mode (drop under backpressure).
 - Runtime stats include forwarding latency and per-destination sent/drop counters.
 
+### Local shared-memory subscriber
+
+Enable shared-memory publish in forwarder:
+
+```bash
+MD_FORWARDER_SHM_ENABLE=1 MD_FORWARDER_SHM_NAME=/mdfwd_ring0 \
+GBOND_CFFEX_MD=exanic ./sh/run_gbond_cffex_forwarder.sh
+```
+
+Read from shared-memory ring and print latency distribution:
+
+```bash
+./build/shm_subscriber /mdfwd_ring0
+```
+
+Filter by symbol text (for example TL2609):
+
+```bash
+./build/shm_subscriber /mdfwd_ring0 TL2609
+```
+
+The subscriber prints `avg/min/p50/p95/p99/max` and packet counters (`total/lost/trunc`).
+
 ### Local receiver
 
 Receives the forwarded packets on your local machine.
@@ -84,4 +107,4 @@ Print only TL2609 packets:
 
 - This prototype does raw UDP relay only: receive one packet, forward one packet.
 - For low latency, keep the forwarder lightweight and avoid extra parsing/logging.
-- If you later need multiple local consumers, it is usually better to fan out locally instead of forwarding to many endpoints from the server.
+- If you later need multiple local consumers, prefer local shared-memory fanout and reserve UDP for remote distribution.
