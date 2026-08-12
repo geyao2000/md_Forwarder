@@ -13,3 +13,5 @@ Makefile
 # Logs and runtime dumps
 *.log
 *.out
+dump/
+log/
